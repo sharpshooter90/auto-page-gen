@@ -79,23 +79,37 @@ Choose from 7 industry-standard templates based on best practices from leading d
 
 ### Development
 
+**Build for Production:**
+
+```bash
+npm run build
+```
+
+This bundles all TypeScript modules into a single `code.js` file using esbuild.
+
 **Watch Mode** (Auto-rebuild on changes):
 
 ```bash
 npm run watch
 ```
 
-**Build Once**:
+**Type Checking:**
 
 ```bash
-npm run build
+npm run typecheck
 ```
 
-**Lint Code**:
+**Lint Code:**
 
 ```bash
 npm run lint
 ```
+
+**How It Works:**
+
+- TypeScript modules in `src/` are bundled by esbuild
+- Output is IIFE format compatible with Figma
+- All dependencies are bundled into single `code.js`
 
 ## 📖 How to Use
 
@@ -119,6 +133,7 @@ The plugin will instantly create all pages with the template structure!
 ## 🛠️ Tech Stack
 
 - **TypeScript** - Type-safe plugin development
+- **esbuild** - Fast bundler for production builds
 - **Figma Plugin API** - Core plugin functionality
 - **HTML/CSS/JavaScript** - Modern UI with gradient designs
 - **ESLint** - Code quality and consistency
@@ -145,13 +160,34 @@ This plugin follows naming conventions from:
 
 ```
 auto-page-gen/
-├── code.ts          # Main plugin logic
-├── code.js          # Compiled JavaScript
-├── ui.html          # Plugin UI
-├── manifest.json    # Plugin configuration
-├── package.json     # Dependencies
-└── tsconfig.json    # TypeScript config
+├── src/                    # Source modules
+│   ├── types.ts           # Type definitions
+│   ├── constants.ts       # Configuration constants
+│   ├── instructionData.ts # Instruction templates
+│   ├── frameBuilder.ts    # Frame creation utilities
+│   ├── pageCreator.ts     # Page orchestration
+│   └── README.md          # Source documentation
+├── code.ts                # Main plugin entry point
+├── code.js                # Compiled JavaScript
+├── ui.html                # Plugin UI
+├── manifest.json          # Plugin configuration
+├── package.json           # Dependencies
+├── tsconfig.json          # TypeScript config
+├── ARCHITECTURE.md        # Architecture documentation
+└── TEMPLATES.md           # Template guide
 ```
+
+## 🏗️ Architecture
+
+The plugin follows a **modular architecture** with clear separation of concerns:
+
+- **📄 types.ts** - TypeScript type definitions
+- **⚙️ constants.ts** - Configuration and styling constants
+- **📚 instructionData.ts** - Instruction content and mapping logic
+- **🎨 frameBuilder.ts** - Frame and text node creation utilities
+- **📝 pageCreator.ts** - Page creation orchestration
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed documentation.
 
 ## 📄 License
 
