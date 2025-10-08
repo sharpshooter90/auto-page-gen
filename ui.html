@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        color: #333;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .container {
+        display: flex;
+        height: 100vh;
+        flex-direction: column;
+      }
+
+      .header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #e0e0e0;
+        background: #fafafa;
+      }
+
+      h2 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+        color: #000;
+      }
+
+      .main-content {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      .left-panel {
+        width: 280px;
+        border-right: 1px solid #e0e0e0;
+        display: flex;
+        flex-direction: column;
+        background: #fafafa;
+      }
+
+      .right-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+      }
+
+      .input-group {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #333;
+      }
+
+      input[type="number"],
+      input[type="text"] {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        font-size: 13px;
+        font-family: inherit;
+        transition: border-color 0.2s;
+      }
+
+      input[type="number"]:focus,
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #18a0fb;
+      }
+
+      .page-inputs-container {
+        margin-top: 20px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .page-input-group {
+        margin-bottom: 12px;
+      }
+
+      .page-input-group label {
+        font-size: 11px;
+        color: #666;
+      }
+
+      .button-container {
+        padding: 16px 20px;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        gap: 12px;
+        background: #fafafa;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        font-family: inherit;
+      }
+
+      .primary-btn {
+        background-color: #18a0fb;
+        color: white;
+      }
+
+      .primary-btn:hover {
+        background-color: #0d8ce8;
+      }
+
+      .primary-btn:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+      }
+
+      .secondary-btn {
+        background-color: #f0f0f0;
+        color: #333;
+      }
+
+      .secondary-btn:hover {
+        background-color: #e0e0e0;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 32px 16px;
+        color: #999;
+        font-size: 12px;
+      }
+
+      .panel-header {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e0e0e0;
+        background: #ffffff;
+      }
+
+      .panel-title {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #666;
+        letter-spacing: 0.5px;
+      }
+
+      .template-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px;
+      }
+
+      .template-list-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        margin-bottom: 4px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: #ffffff;
+        border: 1px solid transparent;
+      }
+
+      .template-list-item:hover {
+        background: #f0f8ff;
+        border-color: #18a0fb;
+      }
+
+      .template-list-item.selected {
+        background: #e6f4ff;
+        border-color: #18a0fb;
+      }
+
+      .template-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        margin-right: 12px;
+        flex-shrink: 0;
+      }
+
+      .template-thumbnail {
+        width: 100%;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 4px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .template-thumbnail.design-system {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      .template-thumbnail.product {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      }
+
+      .template-thumbnail.research {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      }
+
+      .template-thumbnail.marketing {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      }
+
+      .template-thumbnail.mobile {
+        background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+      }
+
+      .template-thumbnail.web {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      }
+
+      .template-thumbnail.agile {
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      }
+
+      .template-thumbnail::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(255, 255, 255, 0.1) 2px,
+          transparent 2px,
+          transparent 10px
+        );
+      }
+
+      .template-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .template-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 2px;
+      }
+
+      .template-desc {
+        font-size: 10px;
+        color: #666;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .template-count {
+        font-size: 10px;
+        color: #18a0fb;
+        font-weight: 500;
+        margin-left: 8px;
+        flex-shrink: 0;
+      }
+
+      .preview-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+      }
+
+      .preview-header {
+        margin-bottom: 20px;
+      }
+
+      .preview-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #000;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .preview-subtitle {
+        font-size: 12px;
+        color: #666;
+      }
+
+      .page-preview-list {
+        background: #fafafa;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 20px;
+      }
+
+      .page-preview-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        transition: all 0.2s;
+      }
+
+      .page-preview-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .page-preview-item:hover {
+        border-color: #18a0fb;
+        transform: translateX(4px);
+      }
+
+      .page-number {
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        background: #18a0fb;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 600;
+        margin-right: 12px;
+      }
+
+      .page-name {
+        font-size: 13px;
+        color: #333;
+        font-weight: 500;
+      }
+
+      .empty-preview {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+      }
+
+      .empty-preview-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+      }
+
+      .empty-preview-text {
+        font-size: 13px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h2>🎨 Auto Page Generator</h2>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Left Panel - Templates -->
+        <div class="left-panel">
+          <div class="panel-header">
+            <div class="panel-title">Templates</div>
+          </div>
+          <div class="template-list" id="templateList"></div>
+        </div>
+
+        <!-- Right Panel - Preview -->
+        <div class="right-panel">
+          <div class="panel-header">
+            <div class="panel-title">Preview</div>
+          </div>
+          <div class="preview-container" id="previewContainer">
+            <div class="empty-preview">
+              <div class="empty-preview-icon">📄</div>
+              <div class="empty-preview-text">
+                Select a template to preview pages
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer with Actions -->
+      <div class="button-container">
+        <button class="secondary-btn" onclick="onCancel()">Cancel</button>
+        <button
+          class="primary-btn"
+          id="createBtn"
+          onclick="onCreate()"
+          disabled
+        >
+          Create Pages
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Template definitions based on industry best practices
+      const templates = [
+        {
+          id: "design-system",
+          name: "Design System",
+          emoji: "🎨",
+          description: "Component library structure",
+          class: "design-system",
+          pages: [
+            "📚 Cover",
+            "🎨 Design Tokens",
+            "🔤 Typography",
+            "🎨 Colors",
+            "📐 Layout & Spacing",
+            "🔘 Components",
+            "📱 Patterns",
+            "♿ Accessibility",
+            "📝 Documentation",
+          ],
+        },
+        {
+          id: "product",
+          name: "Product Dev",
+          emoji: "🚀",
+          description: "Feature-based workflow",
+          class: "product",
+          pages: [
+            "📄 Overview",
+            "🔍 Research & Discovery",
+            "💡 Ideation",
+            "📱 Wireframes",
+            "🎨 UI Design",
+            "🔄 User Flows",
+            "📋 Handoff",
+            "🗄️ Archive",
+          ],
+        },
+        {
+          id: "research",
+          name: "UX Research",
+          emoji: "🔬",
+          description: "User research template",
+          class: "research",
+          pages: [
+            "📊 Executive Summary",
+            "🎯 Research Goals",
+            "👥 User Personas",
+            "🗺️ Journey Maps",
+            "📝 Interview Notes",
+            "📈 Data & Insights",
+            "💡 Recommendations",
+          ],
+        },
+        {
+          id: "marketing",
+          name: "Marketing",
+          emoji: "📢",
+          description: "Brand & marketing assets",
+          class: "marketing",
+          pages: [
+            "🎨 Brand Guidelines",
+            "📱 Social Media",
+            "📧 Email Templates",
+            "🌐 Web Banners",
+            "📄 Print Materials",
+            "🎬 Campaign Assets",
+          ],
+        },
+        {
+          id: "mobile",
+          name: "Mobile App",
+          emoji: "📱",
+          description: "iOS & Android structure",
+          class: "mobile",
+          pages: [
+            "📱 iOS Screens",
+            "🤖 Android Screens",
+            "🔄 Interactions",
+            "🎨 Components",
+            "📐 Layouts",
+            "🔔 Notifications",
+            "⚙️ Settings",
+          ],
+        },
+        {
+          id: "web",
+          name: "Web App",
+          emoji: "💻",
+          description: "Responsive web design",
+          class: "web",
+          pages: [
+            "🖥️ Desktop",
+            "📱 Mobile",
+            "📱 Tablet",
+            "🎨 Components",
+            "🔄 User Flows",
+            "📋 Forms",
+            "⚠️ Error States",
+          ],
+        },
+        {
+          id: "agile",
+          name: "Agile/Sprint",
+          emoji: "⚡",
+          description: "Sprint-based workflow",
+          class: "agile",
+          pages: [
+            "📅 2025 Q1 - Sprint Planning",
+            "🎯 Sprint 1 - In Progress",
+            "✅ Sprint 2 - Completed",
+            "🔄 Backlog",
+            "📊 Retrospective",
+            "🗄️ Archive",
+          ],
+        },
+      ];
+
+      const createBtn = document.getElementById("createBtn");
+      const templateList = document.getElementById("templateList");
+      const previewContainer = document.getElementById("previewContainer");
+
+      let selectedTemplate = null;
+
+      // Initialize templates
+      function initTemplates() {
+        templates.forEach((template) => {
+          const item = document.createElement("div");
+          item.className = "template-list-item";
+          item.onclick = () => selectTemplate(template);
+
+          const iconClass = `template-icon ${template.class}`;
+          item.innerHTML = `
+            <div class="${iconClass}">
+              <span>${template.emoji}</span>
+            </div>
+            <div class="template-info">
+              <div class="template-name">${template.name}</div>
+              <div class="template-desc">${template.description}</div>
+            </div>
+            <div class="template-count">${template.pages.length}</div>
+          `;
+
+          templateList.appendChild(item);
+        });
+      }
+
+      function selectTemplate(template) {
+        // Update selected template
+        selectedTemplate = template;
+
+        // Update UI selection
+        document.querySelectorAll(".template-list-item").forEach((item) => {
+          item.classList.remove("selected");
+        });
+        event.target.closest(".template-list-item").classList.add("selected");
+
+        // Update preview
+        showPreview(template);
+
+        // Enable create button
+        createBtn.disabled = false;
+      }
+
+      function showPreview(template) {
+        previewContainer.innerHTML = `
+          <div class="preview-header">
+            <div class="preview-title">
+              <span>${template.emoji}</span>
+              ${template.name}
+            </div>
+            <div class="preview-subtitle">${template.description} • ${
+          template.pages.length
+        } pages</div>
+          </div>
+          <div class="page-preview-list">
+            ${template.pages
+              .map(
+                (page, index) => `
+              <div class="page-preview-item">
+                <div class="page-number">${index + 1}</div>
+                <div class="page-name">${page}</div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      function onCreate() {
+        if (!selectedTemplate) {
+          alert("Please select a template");
+          return;
+        }
+
+        const pageNames = selectedTemplate.pages;
+
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: "create-pages",
+              pageNames: pageNames,
+            },
+          },
+          "*"
+        );
+      }
+
+      function onCancel() {
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: "cancel",
+            },
+          },
+          "*"
+        );
+      }
+
+      // Initialize on load
+      initTemplates();
+    </script>
+  </body>
+</html>
